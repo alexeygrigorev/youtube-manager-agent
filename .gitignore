@@ -8,3 +8,6 @@ work/
 __pycache__/
 *.pyc
 .venv/
+
+# Generated channel artwork (rebuild with `uv run branding/build_banner.py`).
+branding/out/
