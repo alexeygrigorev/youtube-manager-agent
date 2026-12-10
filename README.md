@@ -23,6 +23,8 @@ Scripts are grouped by domain. Python scripts are run as modules
 | `video/rename.py` | Match manually-uploaded videos by filename and set title/description/tags/visibility + add to playlist (no upload audit needed). |
 | `video/upload.py` | Full API upload from a manifest (requires an audited API project — see below). |
 | `video/add_chapters.py` | Append chapter timecodes to each video's description. |
+| `channel/set_banner.py` | Upload a channel banner image and set it, leaving every other channel setting as it was. Dry run unless `--apply`. |
+| `branding/build_banner.py` | Build the DataTalks.Club channel banner (editable SVG + 2560x1440 PNG + per-device crop previews). |
 | `auth/auth.py` | Shared OAuth helper imported by the API scripts (not run directly). |
 | `auth/reauth.py` | Check the cached OAuth token and refresh or re-consent it (see below). |
 | `bin/push_token.sh` | Copy the local OAuth token to a remote checkout of this repo (e.g. a headless server). |
@@ -31,6 +33,8 @@ Scripts are grouped by domain. Python scripts are run as modules
 auth/        auth.py  reauth.py
 playlist/    list_playlist.py  add_to_playlist.py
 video/       upload.py  rename.py  add_chapters.py
+channel/     set_banner.py
+branding/    build_banner.py  assets/  fonts/
 transcript/  clip_transcript.py
 bin/         chop.sh  download.sh  push_token.sh
 docs/  examples/  manifests/
@@ -190,3 +194,29 @@ Default YouTube Data API quota is 10,000 units/day.
 
 Never commit `.youtube/` — it holds your `client_secret.json`, `token.json`, and
 run state. Treat them like passwords. It's gitignored here.
+
+## Channel banner
+
+`branding/build_banner.py` draws the DataTalks.Club channel banner in the style
+of the website's event art (the og:image cards of
+[DataTalksClub/website](https://github.com/DataTalksClub/website)): the same
+palette tokens, the Quicksand Bold font and the official DTC mark, rasterized
+with resvg. Edit the wording or layout constants at the top of the script and
+rebuild:
+
+```bash
+uv run branding/build_banner.py     # writes branding/out/ (gitignored)
+```
+
+It writes the editable `youtube-banner.svg`, the upload-ready
+`youtube-banner-2560x1440.png`, and a preview of the crop each device shows
+(TV: the whole image; desktop: a 2560x423 strip; phone: the 1546x423 safe
+area). The build fails if any text leaves the safe area.
+
+Set it on the channel (the token must belong to that channel; nothing is
+written without `--apply`):
+
+```bash
+uv run python -m channel.set_banner branding/out/youtube-banner-2560x1440.png \
+    --channel-id UCDvErgK0j5ur3aLgn6U-LqQ --apply
+```
